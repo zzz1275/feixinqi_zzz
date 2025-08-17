@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多人飞行棋游戏</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>多人飞行棋游戏</h1>
+        </header>
+        
+        <div id="lobby-screen" class="screen">
+            <div class="lobby-container">
+                <h2>游戏大厅</h2>
+                <div class="input-group">
+                    <label for="player-name">玩家姓名:</label>
+                    <input type="text" id="player-name" placeholder="请输入您的姓名">
+                </div>
+                <div class="button-group">
+                    <button id="create-game-btn">创建游戏</button>
+                    <button id="join-game-btn">加入游戏</button>
+                </div>
+                <div id="join-game-form" class="hidden">
+                    <div class="input-group">
+                        <label for="game-id">游戏ID:</label>
+                        <input type="text" id="game-id" placeholder="请输入游戏ID">
+                    </div>
+                    <button id="join-btn">加入</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="game-screen" class="screen hidden">
+            <div class="game-header">
+                <div class="game-info">
+                    <span>游戏ID: <span id="current-game-id"></span></span>
+                    <span>当前玩家: <span id="current-player"></span></span>
+                </div>
+                <div class="dice-container">
+                    <div id="dice" class="dice">?</div>
+                    <button id="roll-dice-btn">掷骰子</button>
+                </div>
+            </div>
+            
+            <div class="game-board">
+                <!-- 游戏棋盘将通过JavaScript动态生成 -->
+                <div id="board" class="board">
+                    <!-- 棋盘内容将在这里生成 -->
+                </div>
+            </div>
+            
+            <div class="players-info">
+                <h3>玩家</h3>
+                <div id="players-list" class="players-list">
+                    <!-- 玩家信息将在这里显示 -->
+                </div>
+            </div>
+        </div>
+        
+        <div id="message" class="message hidden">
+            <span id="message-text"></span>
+        </div>
+    </div>
+    
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js" type="module"></script>
+</body>
+</html>
