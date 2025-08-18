@@ -135,11 +135,23 @@ function updatePlayersList() {
         player.pieces.forEach(piece => {
             const pieceElement = document.createElement('div');
             pieceElement.className = `piece piece-${player.color} ${piece.position}`;
-            pieceElement.title = `棋子 ${piece.id} - 位置: ${piece.position}`;
+            pieceElement.title = `棋子 ${piece.id} - 位置: ${piece.position}:${piece.pathIndex}`;
             pieceElement.data = piece
             pieceElement.addEventListener('click', pieceMove);
-            if(piece.position >=0){
-                board.children[0].children[piece.position].appendChild(pieceElement)
+            if(piece.position == "home" && piece.pathIndex == 0){
+                //获取 棋手home的index对应的棋盘坐标(border_grid_index)
+                var home_gridInd = get_home_gridInd_by_color(player.color)
+                board.children[0].children[home_gridInd].appendChild(pieceElement)
+            }else if(piece.position == "path"){
+                //获取 棋手path的index对应的棋盘坐标
+                var path_gridInd = get_path_gridInd_by_color(player.color, piece.pathIndex)
+                board.children[0].children[path_gridInd].appendChild(pieceElement)
+            }else if(piece.position == "end" && piece.pathIndex == -1){
+                //飞行结束
+                piecesContainer.appendChild(pieceElement);
+            }else if(piece.position == "end"){
+                var end_gridInd = get_end_gridInd_by_color(player.color, piece.pathIndex)
+                board.children[0].children[end_gridInd].appendChild(pieceElement)
             }else{
                 piecesContainer.appendChild(pieceElement);
             }
@@ -150,6 +162,85 @@ function updatePlayersList() {
         playersList.appendChild(playerCard);
     });
 }
+
+function get_gridInd_by_rowCol(row, col){
+    var dim = 15
+    return dim * (row-1) + (col-1)
+}
+
+function get_end_gridInd_by_color(color, ind){
+    var dim = 15;
+    const end_rgn = {
+        red: [105, 106, 107, 108, 109, 110],
+        green: [7, 22, dim+22, dim*2+22, dim*3+22, dim*4+22],
+        blue: [114, 115, 116, 117, 118, 119].reverse(),
+        yellow: [dim*7+22, dim*8+22, dim*9+22, dim*10+22, dim*11+22, dim*12+22].reverse()
+    };
+    return end_rgn[color][ind];
+}
+function get_path_gridInd_by_color(color, ind){
+    var dim = 15;
+    var path = [];
+    
+    path.push(get_gridInd_by_rowCol(4,1));
+    path.push(get_gridInd_by_rowCol(4,2));
+    path.push(get_gridInd_by_rowCol(4,3));
+    path.push(get_gridInd_by_rowCol(4,4));
+    path.push(get_gridInd_by_rowCol(3,4));
+    path.push(get_gridInd_by_rowCol(2,4));
+    for(var i=4; i<12; i++){
+        path.push(get_gridInd_by_rowCol(1,i));
+    }
+    path.push(get_gridInd_by_rowCol(1,12));
+    path.push(get_gridInd_by_rowCol(2,12));
+    path.push(get_gridInd_by_rowCol(3,12));
+    path.push(get_gridInd_by_rowCol(4,12));
+    path.push(get_gridInd_by_rowCol(4,13));
+    path.push(get_gridInd_by_rowCol(4,14));
+    for(var i=4; i<12; i++){
+        path.push(get_gridInd_by_rowCol(i,15));
+    }
+    path.push(get_gridInd_by_rowCol(12,15));
+    path.push(get_gridInd_by_rowCol(12,14));
+    path.push(get_gridInd_by_rowCol(12,13));
+    path.push(get_gridInd_by_rowCol(12,12));
+    path.push(get_gridInd_by_rowCol(13,12));
+    path.push(get_gridInd_by_rowCol(14,12));
+    for(var i=12; i>4; i--){
+        path.push(get_gridInd_by_rowCol(15,i));
+    
+    }
+    path.push(get_gridInd_by_rowCol(15,4));
+    path.push(get_gridInd_by_rowCol(14,4));
+    path.push(get_gridInd_by_rowCol(13,4));
+    path.push(get_gridInd_by_rowCol(12,4));
+    path.push(get_gridInd_by_rowCol(12,3));
+    path.push(get_gridInd_by_rowCol(12,2));
+    for(var i=12; i>4; i--){
+        path.push(get_gridInd_by_rowCol(i,1));
+    }
+
+    // const startPositions = {
+    //     red: 0,
+    //     green: 14,
+    //     blue: 28,
+    //     yellow: 42
+    // };
+    // var start_ind = startPositions[color];
+    // var tId = (start_ind + ind) % 56
+    return path[ind];
+}
+function get_home_gridInd_by_color(color){
+    var dim = 15
+    const startInd = {
+        red: 30,
+        green: dim-3,
+        blue: 13*dim -1,
+        yellow: 14*dim +3 -1
+    };
+    return startInd[color]
+}
+
 function get_ele_value(dom){
     return dom.textContent
 }
@@ -225,16 +316,18 @@ function getCellColor(row, col) {
     }
     
     // 蓝色区域
-    if ((row >= 15-3 && row <= 15-1 && col >= 0 && col <= 2)
-        ) {
-        return '#CCCCFF'; // 浅蓝色
+    if ((row >= dim-3 && row <= dim-1 && col >= dim-3 && col <= dim-1) 
+    ) {
+        return '#CCCCFF'; // 浅黄色
     }
     
     // 黄色区域
-    if ((row >= dim-3 && row <= dim-1 && col >= dim-3 && col <= dim-1) 
-        ) {
-        return '#FFFFCC'; // 浅黄色
+
+    if ((row >= 15-3 && row <= 15-1 && col >= 0 && col <= 2)
+    ) {
+        return '#FFFFCC'; // 浅蓝色
     }
+    
     
     // 路径
     if ((row === 0 && col >= 4-1 && col <= dim-4) ||

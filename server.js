@@ -5,7 +5,6 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import LudoGame from './game/ludo.js';
 import './utl.js'
-"hello".pnt()
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -166,8 +165,52 @@ io.on('connection', (socket) => {
       `pieceToMove: ${pieceToMove.id}`.pnt()
       if (pieceToMove && playerOwner.id === socket.id) {
         // 更新棋子位置
-        pieceToMove.position = calculateNewPosition(pieceToMove.position, steps, playerOwner.color);
-        `new pos: ${pieceToMove.position}`.pnt()
+        // pieceToMove.position = calculateNewPosition(pieceToMove.position, steps, playerOwner.color);
+        
+        ((pst, pid, stp, clr)=>{
+          // 简化的移动逻辑
+          if (pst === 'home' && pid == -1 && steps === 6) {
+            // 起飞
+            return ["home", 0];
+          }else if(pst === 'home' && pid == 0){
+            // 进入跑道
+            var stt_pos = getStartPathPosition(clr)
+            return ["path", -1 + steps + stt_pos]
+          }else if (pst === 'home') {
+            // 不能移动
+            return ["home", -1];
+          } else if (pst === 'path') {
+            // 在路径上移动
+            var end_pos = getEndPathPosition(clr)
+            if(pid <= end_pos && pid + steps >end_pos){
+              //进结束库 从1开始
+              var end_ind = pid + steps - end_pos;
+              if(end_ind == 6){
+                //终点
+                return ["end", -1]
+              }
+              return ["end", end_ind];
+            }
+            return ["path",(pid + steps) % 56];
+          } else if(pst === "end"){
+            //end_ind要从1开始才行
+            var end_ind = pid+steps
+            if(end_ind > 6){
+              return ["end",12 - end_ind]
+            }else if(end_ind == 6){
+              //终点
+              return ["end", -1]
+            }
+            return ["end", (pid + steps)%6];
+          }
+          return [pst, pid];
+        })(pieceToMove.position, pieceToMove.pathIndex, steps, playerOwner.color).als(it=>{
+          pieceToMove.position = it[0];
+          pieceToMove.pathIndex = it[1];
+        });
+        
+
+        `new pos: ${pieceToMove.position}: ${pieceToMove.pathIndex}`.pnt();
         // 检查是否吃掉其他玩家的棋子
         checkPieceCollision(game, pieceToMove, playerOwner);
         
@@ -260,41 +303,52 @@ function initializePieces(color) {
   return pieces;
 }
 
-// 计算新位置
-function calculateNewPosition(currentPosition, steps, color) {
-  // 简化的移动逻辑
-  if (currentPosition === 'home' && steps === 6) {
-    // 从家出发到起始位置
-    return getStartPathPosition(color);
-  } else if (currentPosition === 'home') {
-    // 不能移动
-    return currentPosition;
-  } else if (typeof currentPosition === 'number') {
-    // 在路径上移动
-    return (currentPosition + steps) % 52;
-  }
-  return currentPosition;
-}
+// // 计算新位置
+// function calculateNewPosition(currentPosition, steps, color) {
+//   // 简化的移动逻辑
+//   if (currentPosition === 'home' && steps === 6) {
+//     // 从家出发到起始位置
+//     return getStartPathPosition(color);
+//   } else if (currentPosition === 'home') {
+//     // 不能移动
+//     return currentPosition;
+//   } else if (typeof currentPosition === 'number') {
+//     // 在路径上移动
+//     return (currentPosition + steps) % 56;
+//   }
+//   return currentPosition;
+// }
 
 // 获取起始路径位置（根据颜色）
 function getStartPathPosition(color) {
   const startPositions = {
     red: 0,
-    green: 13,
-    blue: 26,
-    yellow: 39
+    green: 14,
+    blue: 28,
+    yellow: 42
   };
   return startPositions[color] || 0;
+}
+
+// 获取终点区域起始索引
+function getEndPathPosition(color) {
+  const endPostions = {
+    red: 52,
+    green: 10,
+    blue: 24,
+    yellow: 38
+  };
+  return endPostions[color] || 0;
 }
 
 // 检查棋子碰撞
 function checkPieceCollision(game, movedPiece, pieceOwner) {
   // 检查移动后的棋子位置是否有其他玩家的棋子
-  if (typeof movedPiece.position === 'number') {
+  if (movedPiece.position === 'path') {
     for (const player of game.players) {
       if (player.id !== pieceOwner.id) {
         for (const piece of player.pieces) {
-          if (piece.position === movedPiece.position && piece.position !== 'home' && piece.position !== 'end') {
+          if (piece.pathIndex === movedPiece.pathIndex && piece.position !== 'home' && piece.position !== 'end') {
             // 将被吃掉的棋子送回家
             piece.position = 'home';
             piece.pathIndex = -1;
@@ -310,7 +364,9 @@ function checkPieceCollision(game, movedPiece, pieceOwner) {
 function checkGameCompletion(game) {
   // 检查是否有玩家的所有棋子都到达终点
   for (const player of game.players) {
-    const allPiecesAtEnd = player.pieces.every(piece => piece.position === 'end');
+    const allPiecesAtEnd = player.pieces.every(piece => {
+      piece.position === 'end' && piece.pathIndex === -1
+    });
     if (allPiecesAtEnd) {
       game.status = 'finished';
       io.to(game.id).emit('gameFinished', {
