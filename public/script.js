@@ -171,10 +171,10 @@ function get_gridInd_by_rowCol(row, col){
 function get_end_gridInd_by_color(color, ind){
     var dim = 15;
     const end_rgn = {
-        red: [105, 106, 107, 108, 109, 110],
-        green: [7, 22, dim+22, dim*2+22, dim*3+22, dim*4+22],
-        blue: [114, 115, 116, 117, 118, 119].reverse(),
-        yellow: [dim*7+22, dim*8+22, dim*9+22, dim*10+22, dim*11+22, dim*12+22].reverse()
+        red: [106, 107, 108, 109, 110, 111],
+        green: [22, dim+22, dim*2+22, dim*3+22, dim*4+22, dim*5+22],
+        blue: [113, 114, 115, 116, 117, 118].reverse(),
+        yellow: [dim*6+22, dim*7+22, dim*8+22, dim*9+22, dim*10+22, dim*11+22].reverse()
     };
     return end_rgn[color][ind];
 }
@@ -244,13 +244,14 @@ function get_home_gridInd_by_color(color){
 function get_ele_value(dom){
     return dom.textContent
 }
+
 function pieceMove(e){
     var piece_id = e.target.data.id
     var gameId = get_ele_value(currentGameId)
 
     var steps = dice_value;
-    `${gameId},${piece_id}, ${steps}`.pnt();
-    socket.emit("movePiece",{ gameId: gameId, pieceId: piece_id, steps: steps })   
+    socket.emit("movePiece",{ gameId: gameId, pieceId: piece_id, steps: steps });
+
 }
 
 // 更新棋盘显示

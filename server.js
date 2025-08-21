@@ -167,43 +167,92 @@ io.on('connection', (socket) => {
         // 更新棋子位置
         // pieceToMove.position = calculateNewPosition(pieceToMove.position, steps, playerOwner.color);
         
+        // ((pst, pid, stp, clr)=>{
+        //   // 简化的移动逻辑
+        //   if (pst === 'home' && pid == -1 && steps === 6) {
+        //     // 起飞
+        //     return ["home", 0];
+        //   }else if(pst === 'home' && pid == 0){
+        //     // 进入跑道
+        //     var stt_pos = getStartPathPosition(clr)
+        //     return ["path", -1 + steps + stt_pos]
+        //   }else if (pst === 'home') {
+        //     // 不能移动
+        //     return ["home", -1];
+        //   } else if (pst === 'path') {
+        //     // 在路径上移动
+        //     var end_pos = getEndPathPosition(clr)
+        //     if(pid <= end_pos && pid + steps >end_pos){
+        //       //进结束库 从1开始
+        //       var end_ind = pid + steps - end_pos;
+        //       if(end_ind == 6){
+        //         //终点
+        //         return ["end", -1]
+        //       }
+        //       return ["end", end_ind];
+        //     }
+        //     return ["path",(pid + steps) % 56];
+        //   } else if(pst === "end"){
+        //     //end_ind要从1开始才行
+        //     var end_ind = pid+steps
+        //     if(end_ind > 6){
+        //       return ["end",12 - end_ind]
+        //     }else if(end_ind == 6){
+        //       //终点
+        //       return ["end", -1]
+        //     }
+        //     return ["end", (pid + steps)%6];
+        //   }
+        //   return [pst, pid];
+        // })(pieceToMove.position, pieceToMove.pathIndex, steps, playerOwner.color).als(it=>{
+        //   pieceToMove.position = it[0];
+        //   pieceToMove.pathIndex = it[1];
+        // });
+
+        // 一步一步更新棋子位置
         ((pst, pid, stp, clr)=>{
           // 简化的移动逻辑
           if (pst === 'home' && pid == -1 && steps === 6) {
             // 起飞
             return ["home", 0];
-          }else if(pst === 'home' && pid == 0){
-            // 进入跑道
-            var stt_pos = getStartPathPosition(clr)
-            return ["path", -1 + steps + stt_pos]
-          }else if (pst === 'home') {
+          }else if (pst === 'home' && pid == -1 && steps != 6) {
             // 不能移动
             return ["home", -1];
-          } else if (pst === 'path') {
-            // 在路径上移动
-            var end_pos = getEndPathPosition(clr)
-            if(pid <= end_pos && pid + steps >end_pos){
-              //进结束库 从1开始
-              var end_ind = pid + steps - end_pos;
-              if(end_ind == 6){
-                //终点
-                return ["end", -1]
-              }
-              return ["end", end_ind];
-            }
-            return ["path",(pid + steps) % 56];
-          } else if(pst === "end"){
-            //end_ind要从1开始才行
-            var end_ind = pid+steps
-            if(end_ind > 6){
-              return ["end",12 - end_ind]
-            }else if(end_ind == 6){
-              //终点
-              return ["end", -1]
-            }
-            return ["end", (pid + steps)%6];
           }
-          return [pst, pid];
+          var rst_stp = stp;
+          var cur_pos = pst;
+          var cur_ind = pid;
+          var drt = 1;
+          while(true){
+            if(cur_pos === 'home' && cur_ind == 0){
+              // 进入跑道
+              var stt_pos = getStartPathPosition(clr);
+              [cur_pos, cur_ind] = ["path", stt_pos];
+            }else if(cur_pos ==="path" && cur_ind === getEndPathPosition(clr)){
+              //进入终点区
+              [cur_pos, cur_ind] = ["end", 0];
+            }else if(cur_pos === 'path'){
+              [cur_pos, cur_ind] = [cur_pos, (cur_ind+1) % 56];
+            }else if(cur_pos === "end" && cur_ind === 4 && rst_stp === 1){
+              //终点
+              [cur_pos, cur_ind] = ["end", -1];
+            }else if(cur_pos === "end" && cur_ind === 4 && rst_stp > 1 && drt ==1){
+              //反弹
+              drt = -1;
+              [cur_pos, cur_ind] = ["end", 5];
+            }else if(cur_pos === "end"){
+              [cur_pos, cur_ind] = ["end", cur_ind+drt];
+            }
+                        
+            pieceToMove.position = cur_pos;
+            pieceToMove.pathIndex = cur_ind;
+            rst_stp--;
+          
+            if(rst_stp == 0){
+              break;
+            }
+          }
+          return [cur_pos, cur_ind];
         })(pieceToMove.position, pieceToMove.pathIndex, steps, playerOwner.color).als(it=>{
           pieceToMove.position = it[0];
           pieceToMove.pathIndex = it[1];
