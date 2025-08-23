@@ -212,12 +212,12 @@ io.on('connection', (socket) => {
         // 一步一步更新棋子位置
         ((pst, pid, stp, clr)=>{
           // 简化的移动逻辑
-          if (pst === 'home' && pid == -1 && steps === 6) {
+          if (pst === 'home' && pid !=0 && steps === 6) {
             // 起飞
             return ["home", 0];
-          }else if (pst === 'home' && pid == -1 && steps != 6) {
+          }else if (pst === 'home' && pid !=0 && steps != 6) {
             // 不能移动
-            return ["home", -1];
+            return ["home", pieceToMove.ori_ind];
           }
           var rst_stp = stp;
           var cur_pos = pst;
@@ -344,9 +344,10 @@ function initializePieces(color) {
   for (let i = 0; i < 4; i++) {
     pieces.push({
       id: `${color}-${i}`,
+      ori_ind: (i+1),
       color: color,
       position: 'home', // home, path, end
-      pathIndex: -1
+      pathIndex: (i+1)
     });
   }
   return pieces;
@@ -400,7 +401,7 @@ function checkPieceCollision(game, movedPiece, pieceOwner) {
           if (piece.pathIndex === movedPiece.pathIndex && piece.position !== 'home' && piece.position !== 'end') {
             // 将被吃掉的棋子送回家
             piece.position = 'home';
-            piece.pathIndex = -1;
+            piece.pathIndex = piece.ori_ind;
             break;
           }
         }

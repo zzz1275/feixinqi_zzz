@@ -140,7 +140,7 @@ function updatePlayersList() {
             pieceElement.addEventListener('click', pieceMove);
             if(piece.position == "home" && piece.pathIndex == 0){
                 //获取 棋手home的index对应的棋盘坐标(border_grid_index)
-                var home_gridInd = get_home_gridInd_by_color(player.color)
+                var home_gridInd = get_home_gridInd_by_color(player.color, 0)
                 board.children[0].children[home_gridInd].appendChild(pieceElement)
             }else if(piece.position == "path"){
                 //获取 棋手path的index对应的棋盘坐标
@@ -148,12 +148,16 @@ function updatePlayersList() {
                 board.children[0].children[path_gridInd].appendChild(pieceElement)
             }else if(piece.position == "end" && piece.pathIndex == -1){
                 //飞行结束
-                piecesContainer.appendChild(pieceElement);
+                var home_gridInd = get_home_gridInd_by_color(player.color, piece.ori_ind);
+                board.children[0].children[home_gridInd].appendChild(pieceElement);
             }else if(piece.position == "end"){
-                var end_gridInd = get_end_gridInd_by_color(player.color, piece.pathIndex)
-                board.children[0].children[end_gridInd].appendChild(pieceElement)
+                var end_gridInd = get_end_gridInd_by_color(player.color, piece.pathIndex);
+                board.children[0].children[end_gridInd].appendChild(pieceElement);
             }else{
-                piecesContainer.appendChild(pieceElement);
+                console.log(`${player.color}, ${piece.ori_ind}`)
+                var home_gridInd = get_home_gridInd_by_color(player.color, piece.ori_ind);
+                console.log(home_gridInd)
+                board.children[0].children[home_gridInd].appendChild(pieceElement);
             }
         });
         
@@ -230,15 +234,16 @@ function get_path_gridInd_by_color(color, ind){
     // var tId = (start_ind + ind) % 56
     return path[ind];
 }
-function get_home_gridInd_by_color(color){
+
+function get_home_gridInd_by_color(color, posInd){
     var dim = 15
     const startInd = {
-        red: 30,
-        green: dim-3,
-        blue: 13*dim -1,
-        yellow: 14*dim +3 -1
+        red: [30, 0, 1, 15, 16],
+        green: [dim-3, 13, 14, 28, 29],
+        blue: [13*dim -1, 14*dim -1, 14*dim -2, 15*dim -1, 15*dim-2],
+        yellow: [14*dim +3 -1, 14*dim, 14*dim+1, 13*dim, 13*dim+1]
     };
-    return startInd[color]
+    return startInd[color][posInd]
 }
 
 function get_ele_value(dom){
