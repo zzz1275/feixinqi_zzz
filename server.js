@@ -219,9 +219,9 @@ io.on('connection', (socket) => {
                 playerId: playerOwner.id,
                 pieceId: pieceToMove.id,
                 from: {position: "end", posIndex: cur_ind},
-                to: {position: "end", posIndex: -1}
+                to: {position: "end", posIndex: -1 * pieceToMove.ori_ind} //TODO 终点的时候需要确定为home位置
               });
-              [cur_pos, cur_ind] = ["end", -1];
+              [cur_pos, cur_ind] = ["end", -1 * pieceToMove.ori_ind]; //TODO 终点的时候需要确定为home位置
             }else if(cur_pos === "end" && cur_ind === 4 && rst_stp > 1 && drt ==1){
               //反弹
               drt = -1;
@@ -279,7 +279,7 @@ io.on('connection', (socket) => {
         pieceToMove.position = rst[0];
         pieceToMove.pathIndex = rst[1];
 
-        console.log(`upd pos: ${game.position}:${game.pathIndex}`)
+        console.log(`upd pos: ${pieceToMove.position}:${pieceToMove.pathIndex}`)
       }
     }
 
@@ -352,22 +352,6 @@ function initializePieces(color) {
   return pieces;
 }
 
-// // 计算新位置
-// function calculateNewPosition(currentPosition, steps, color) {
-//   // 简化的移动逻辑
-//   if (currentPosition === 'home' && steps === 6) {
-//     // 从家出发到起始位置
-//     return getStartPathPosition(color);
-//   } else if (currentPosition === 'home') {
-//     // 不能移动
-//     return currentPosition;
-//   } else if (typeof currentPosition === 'number') {
-//     // 在路径上移动
-//     return (currentPosition + steps) % 56;
-//   }
-//   return currentPosition;
-// }
-
 // 获取起始路径位置（根据颜色）
 function getStartPathPosition(color) {
   const startPositions = {
@@ -414,7 +398,7 @@ function checkGameCompletion(game) {
   // 检查是否有玩家的所有棋子都到达终点
   for (const player of game.players) {
     const allPiecesAtEnd = player.pieces.every(piece => {
-      piece.position === 'end' && piece.pathIndex === -1
+      piece.position === 'end' && piece.pathIndex === -1 * piece.ori_ind //TODO 终点位置pathIndex小于0
     });
     if (allPiecesAtEnd) {
       game.status = 'finished';

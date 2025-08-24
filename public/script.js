@@ -154,8 +154,14 @@ function updatePlayersList() {
                         var home_gridInd = get_home_gridInd_by_color(player.color, piece.ori_ind);
                         board.children[0].children[home_gridInd].appendChild(pieceElement);
                     }else if(piece.position == "end"){
-                        var end_gridInd = get_end_gridInd_by_color(player.color, piece.pathIndex);
-                        board.children[0].children[end_gridInd].appendChild(pieceElement);
+                        if(piece.pathIndex < 0){
+                            var end_gridInd = get_home_gridInd_by_color(player.color, -1*piece.pathIndex);
+                            board.children[0].children[end_gridInd].appendChild(pieceElement);
+                        }else{
+                            var end_gridInd = get_end_gridInd_by_color(player.color, piece.pathIndex);
+                            board.children[0].children[end_gridInd].appendChild(pieceElement);
+                        }
+                        
                     }else{
                         var home_gridInd = get_home_gridInd_by_color(player.color, piece.ori_ind);
                         board.children[0].children[home_gridInd].appendChild(pieceElement);
@@ -165,9 +171,43 @@ function updatePlayersList() {
             playersList.appendChild(playerCard);
         })
     });
+
+
+    document.addEventListener('myEvent', (e) => {
+        pce_move(e.detail.cnt, e.detail.pce_dom, e.detail.from, e.detail.to);
+    });
+
+    function pce_move(cnt, pce_dom, src_dom, tgt_dom){
+        src_dom.getBoundingClientRect().als(src_rct=>{
+            tgt_dom.getBoundingClientRect().als(tgt_rct=>{
+                document.getElementById("tmp_style").als(stl_dom =>{
+                    document.createElement("style").als(stl=>{
+                        stl.innerText=`
+@keyframes mov${cnt}{
+from {
+translate: ${src_rct.x - tgt_rct.x}px ${src_rct.y - tgt_rct.y}px;
+}
+to {
+translate: 0px 0px;
+}
+}`
+                        stl_dom.innerText=""
+                        stl_dom.appendChild(stl)
+                    })
+                })
+
+                tgt_dom.appendChild(pce_dom);
+                pce_dom.style['animation-name'] = `mov${cnt}`;
+                pce_dom.style['animation-duration'] = "1s";
+                pce_dom.style['animation-fill-mode'] = "forwards"
+            })
+        })
+    }
     if(!gameState.lastPieceMoves){
         gameState.lastPieceMoves = []
     }
+
+    var cnt = 0;
     gameState.lastPieceMoves.forEach(pieceMove => {
         
         //获取piece的dom
@@ -175,7 +215,6 @@ function updatePlayersList() {
             if(piece_dom.data.id == pieceMove.pieceId){
                 console.log(`${pieceMove.from.posIndex} to ${pieceMove.to.posIndex}`)
                 var cur_tim = new Date().getTime();
-                while(new Date().getTime()- cur_tim < 300){}
                 piece_dom.data.position = pieceMove.to.position;
                 piece_dom.data.posInd = pieceMove.to.posInd;
                 //获取start位置div和end位置div
@@ -190,35 +229,10 @@ function updatePlayersList() {
                 console.log(src);
                 console.log(dst);
                 // showMove(pic_dom, stt_dom, end_dom)
-                ((pce_dom, src_dom, tgt_dom)=>{
-                    src_dom.getBoundingClientRect().als(src_rct=>{
-                        tgt_dom.getBoundingClientRect().als(tgt_rct=>{
-                            document.getElementById("tmp_style").als(stl_dom =>{
-                                document.createElement("style").als(stl=>{
-                                    stl.innerText=`
-@keyframes mov{
-from {
-translate: ${src_rct.x - tgt_rct.x}px ${src_rct.y - tgt_rct.y}px;
-}
-to {
-translate: 0px 0px;
-}
-}`
-                                    stl_dom.innerText=""
-                                    stl_dom.appendChild(stl)
-                                })
-                            })
-
-                            //pce_dom.style.position="absolute"
-                            //pce_dom.style.left=`${tgt_rct.x}px` 
-                            //pce_dom.style.top=`${tgt_rct.y}px`
-                            tgt_dom.appendChild(pce_dom);
-                            pce_dom.style['animation-name'] = `mov`;
-                            pce_dom.style['animation-duration'] = "1s";
-                            pce_dom.style['animation-fill-mode'] = "forwards"
-                        })
-                    })
-                })(piece_dom, src, dst)
+                const myCustomEvent = new CustomEvent('myEvent', {detail: {cnt: cnt, pce_dom: piece_dom, from: src, to: dst}});
+                setTimeout(()=>{
+                    document.dispatchEvent(myCustomEvent);
+                },++cnt * 500);
             }
         })
     })
@@ -235,7 +249,11 @@ function get_gridInd(position, color, pos_ind){
     }else if(position == "path"){
         return get_path_gridInd_by_color(color, pos_ind)
     }else if(position == "end"){
-        return get_end_gridInd_by_color(color, pos_ind)
+        if(pos_ind < 0){
+            return get_home_gridInd_by_color(color, -1 * pos_ind)
+        }else{
+            return get_end_gridInd_by_color(color, pos_ind)
+        }
     }else{
         showMessage('position info error!', 'error');
     }
@@ -243,6 +261,9 @@ function get_gridInd(position, color, pos_ind){
 
 function get_end_gridInd_by_color(color, ind){
     var dim = 15;
+    if(ind < 0){
+        return get_home_gridInd_by_color(color, ind);
+    }
     const end_rgn = {
         red: [106, 107, 108, 109, 110, 111],
         green: [22, dim+22, dim*2+22, dim*3+22, dim*4+22, dim*5+22],
