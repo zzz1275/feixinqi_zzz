@@ -121,55 +121,124 @@ function updateGameDisplay() {
 function updatePlayersList() {
     playersList.innerHTML = '';
     
+    var all_pieces_dom = []
     gameState.players.forEach(player => {
-        const playerCard = document.createElement('div');
-        playerCard.className = `player-card ${player.id === gameState.currentPlayer ? 'current' : ''}`;
-        
-        const playerHeader = document.createElement('h4');
-        playerHeader.textContent = player.name;
-        playerHeader.style.color = getPlayerColor(player.color);
-        
-        const piecesContainer = document.createElement('div');
-        piecesContainer.className = 'player-pieces';
-        
-        player.pieces.forEach(piece => {
-            const pieceElement = document.createElement('div');
-            pieceElement.className = `piece piece-${player.color} ${piece.position}`;
-            pieceElement.title = `棋子 ${piece.id} - 位置: ${piece.position}:${piece.pathIndex}`;
-            pieceElement.data = piece
-            pieceElement.addEventListener('click', pieceMove);
-            if(piece.position == "home" && piece.pathIndex == 0){
-                //获取 棋手home的index对应的棋盘坐标(border_grid_index)
-                var home_gridInd = get_home_gridInd_by_color(player.color, 0)
-                board.children[0].children[home_gridInd].appendChild(pieceElement)
-            }else if(piece.position == "path"){
-                //获取 棋手path的index对应的棋盘坐标
-                var path_gridInd = get_path_gridInd_by_color(player.color, piece.pathIndex)
-                board.children[0].children[path_gridInd].appendChild(pieceElement)
-            }else if(piece.position == "end" && piece.pathIndex == -1){
-                //飞行结束
-                var home_gridInd = get_home_gridInd_by_color(player.color, piece.ori_ind);
-                board.children[0].children[home_gridInd].appendChild(pieceElement);
-            }else if(piece.position == "end"){
-                var end_gridInd = get_end_gridInd_by_color(player.color, piece.pathIndex);
-                board.children[0].children[end_gridInd].appendChild(pieceElement);
-            }else{
-                console.log(`${player.color}, ${piece.ori_ind}`)
-                var home_gridInd = get_home_gridInd_by_color(player.color, piece.ori_ind);
-                console.log(home_gridInd)
-                board.children[0].children[home_gridInd].appendChild(pieceElement);
-            }
-        });
-        
-        playerCard.appendChild(playerHeader);
-        playerCard.appendChild(piecesContainer);
-        playersList.appendChild(playerCard);
+        document.createElement('div').als(playerCard =>{
+            playerCard.className = `player-card ${player.id === gameState.currentPlayer ? 'current' : ''}`;
+            document.createElement('h4').als(playerHeader =>{
+                playerHeader.textContent = player.name;
+                playerHeader.style.color = getPlayerColor(player.color);
+                playerCard.appendChild(playerHeader);
+            })
+            document.createElement('div').als(piecesContainer =>{
+                piecesContainer.className = 'player-pieces';
+                playerCard.appendChild(piecesContainer);
+            })
+            player.pieces.forEach(piece => {
+                document.createElement('div').als(pieceElement =>{
+                    pieceElement.className = `piece piece-${player.color} ${piece.position}`;
+                    pieceElement.title = `棋子 ${piece.id} - 位置: ${piece.position}:${piece.pathIndex}`;
+                    pieceElement.data = piece
+                    all_pieces_dom.push(pieceElement)
+                    pieceElement.addEventListener('click', pieceMove);
+                    if(piece.position == "home" && piece.pathIndex == 0){
+                        //获取 棋手home的index对应的棋盘坐标(border_grid_index)
+                        var home_gridInd = get_home_gridInd_by_color(player.color, 0)
+                        board.children[0].children[home_gridInd].appendChild(pieceElement)
+                    }else if(piece.position == "path"){
+                        //获取 棋手path的index对应的棋盘坐标
+                        var path_gridInd = get_path_gridInd_by_color(player.color, piece.pathIndex)
+                        board.children[0].children[path_gridInd].appendChild(pieceElement)
+                    }else if(piece.position == "end" && piece.pathIndex == -1){
+                        //飞行结束
+                        var home_gridInd = get_home_gridInd_by_color(player.color, piece.ori_ind);
+                        board.children[0].children[home_gridInd].appendChild(pieceElement);
+                    }else if(piece.position == "end"){
+                        var end_gridInd = get_end_gridInd_by_color(player.color, piece.pathIndex);
+                        board.children[0].children[end_gridInd].appendChild(pieceElement);
+                    }else{
+                        var home_gridInd = get_home_gridInd_by_color(player.color, piece.ori_ind);
+                        board.children[0].children[home_gridInd].appendChild(pieceElement);
+                    }
+                })
+            });
+            playersList.appendChild(playerCard);
+        })
     });
+    if(!gameState.lastPieceMoves){
+        gameState.lastPieceMoves = []
+    }
+    gameState.lastPieceMoves.forEach(pieceMove => {
+        
+        //获取piece的dom
+        all_pieces_dom.forEach(piece_dom=>{
+            if(piece_dom.data.id == pieceMove.pieceId){
+                console.log(`${pieceMove.from.posIndex} to ${pieceMove.to.posIndex}`)
+                var cur_tim = new Date().getTime();
+                while(new Date().getTime()- cur_tim < 300){}
+                piece_dom.data.position = pieceMove.to.position;
+                piece_dom.data.posInd = pieceMove.to.posInd;
+                //获取start位置div和end位置div
+                var src = get_gridInd(pieceMove.from.position, piece_dom.data.color, pieceMove.from.posIndex).als(gridInd =>{
+                    console.log(`src gridInd : ${gridInd}`);
+                    return board.children[0].children[gridInd];
+                });
+                var dst = get_gridInd(pieceMove.to.position, piece_dom.data.color, pieceMove.to.posIndex).als(gridInd =>{
+                    console.log(`tgt gridInd : ${gridInd}`);
+                    return board.children[0].children[gridInd];
+                });
+                console.log(src);
+                console.log(dst);
+                // showMove(pic_dom, stt_dom, end_dom)
+                ((pce_dom, src_dom, tgt_dom)=>{
+                    src_dom.getBoundingClientRect().als(src_rct=>{
+                        tgt_dom.getBoundingClientRect().als(tgt_rct=>{
+                            document.getElementById("tmp_style").als(stl_dom =>{
+                                document.createElement("style").als(stl=>{
+                                    stl.innerText=`
+@keyframes mov{
+from {
+translate: ${src_rct.x - tgt_rct.x}px ${src_rct.y - tgt_rct.y}px;
+}
+to {
+translate: 0px 0px;
+}
+}`
+                                    stl_dom.innerText=""
+                                    stl_dom.appendChild(stl)
+                                })
+                            })
+
+                            //pce_dom.style.position="absolute"
+                            //pce_dom.style.left=`${tgt_rct.x}px` 
+                            //pce_dom.style.top=`${tgt_rct.y}px`
+                            tgt_dom.appendChild(pce_dom);
+                            pce_dom.style['animation-name'] = `mov`;
+                            pce_dom.style['animation-duration'] = "1s";
+                            pce_dom.style['animation-fill-mode'] = "forwards"
+                        })
+                    })
+                })(piece_dom, src, dst)
+            }
+        })
+    })
 }
 
 function get_gridInd_by_rowCol(row, col){
     var dim = 15
     return dim * (row-1) + (col-1)
+}
+
+function get_gridInd(position, color, pos_ind){
+    if(position =="home"){
+        return get_home_gridInd_by_color(color, pos_ind)
+    }else if(position == "path"){
+        return get_path_gridInd_by_color(color, pos_ind)
+    }else if(position == "end"){
+        return get_end_gridInd_by_color(color, pos_ind)
+    }else{
+        showMessage('position info error!', 'error');
+    }
 }
 
 function get_end_gridInd_by_color(color, ind){
@@ -324,14 +393,14 @@ function getCellColor(row, col) {
     // 蓝色区域
     if ((row >= dim-3 && row <= dim-1 && col >= dim-3 && col <= dim-1) 
     ) {
-        return '#CCCCFF'; // 浅黄色
+        return '#CCCCFF'; // 浅蓝色
     }
     
     // 黄色区域
 
     if ((row >= 15-3 && row <= 15-1 && col >= 0 && col <= 2)
     ) {
-        return '#FFFFCC'; // 浅蓝色
+        return '#FFFFCC'; // 浅黄色
     }
     
     
@@ -360,8 +429,8 @@ function getStartPosition(row, col) {
     var dim = 15
     if (row === 3-1 && col === 0) return '#f44336'; // 红色
     if (row === 0 && col === dim-3) return '#4CAF50'; // 绿色
-    if (row === dim - 1 && col === 3-1) return '#2196F3'; // 蓝色
-    if (row === dim-3 && col === dim-1) return '#FFEB3B'; // 黄色
+    if (row === dim-3 && col === dim-1) return '#2196F3'; // 蓝色
+    if (row === dim - 1 && col === 3-1) return '#FFEB3B'; // 黄色
     return null;
 }
 
