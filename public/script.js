@@ -400,26 +400,26 @@ function getCellColor(row, col) {
     }
     
     // 红色区域
-    if ((row >= 0 && row <= 2 && col >= 0 && col <= 2)
+    if ((row >= 0 && row <= 1 && col >= 0 && col <= 1)
         ) {
         return '#FFCCCC'; // 浅红色
     }
     
     // 绿色区域
-    if ((row >= 1-1 && row <= 3-1 && col >= 15-3 && col <= 15-1)
+    if ((row >= 1-1 && row <= 2-1 && col >= 15-2 && col <= 15-1)
         ) {
         return '#CCFFCC'; // 浅绿色
     }
     
     // 蓝色区域
-    if ((row >= dim-3 && row <= dim-1 && col >= dim-3 && col <= dim-1) 
+    if ((row >= dim-2 && row <= dim-1 && col >= dim-2 && col <= dim-1) 
     ) {
         return '#CCCCFF'; // 浅蓝色
     }
     
     // 黄色区域
 
-    if ((row >= 15-3 && row <= 15-1 && col >= 0 && col <= 2)
+    if ((row >= 15-2 && row <= 15-1 && col >= 0 && col <= 1)
     ) {
         return '#FFFFCC'; // 浅黄色
     }

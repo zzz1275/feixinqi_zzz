@@ -99,7 +99,7 @@ header h1 {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 15px;
     background-color: white;
     padding: 15px;
     border-radius: 10px;
@@ -156,8 +156,8 @@ header h1 {
 }
 
 .board {
-    width: 500px;
-    height: 500px;
+    width: 400px;
+    height: 400px;
     background-color: #e0e0e0;
     border: 2px solid #333;
     position: relative;
@@ -209,8 +209,8 @@ header h1 {
 }
 
 .piece {
-    width: 20px;
-    height: 20px;
+    width: 15px;
+    height: 15px;
     border-radius: 50%;
 }
 
