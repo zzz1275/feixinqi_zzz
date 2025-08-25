@@ -421,7 +421,7 @@ function getCellColor(row, col) {
 
     if ((row >= 15-2 && row <= 15-1 && col >= 0 && col <= 1)
     ) {
-        return '#FFFFCC'; // 浅黄色
+        return '#FFEB3B'; // 浅黄色
     }
     
     
@@ -439,10 +439,81 @@ function getCellColor(row, col) {
         (col === dim-1 && row >= 4-1 && row <= dim-4) ||
         (col === 4-1 && row >= 15-4 && row <= 15-1)
         ) {
-        return "yellow"; // 路径颜色
+            if(row == 3 && col == 1 ||
+                row == 1 && col == 3 ||
+                row == 0 && col == 6 ||
+                row == 0 && col == 10 ||
+                row == 3 && col == 11 ||
+                row == 4 && col == 14 ||
+                row == 5 && col == 0 ||
+                row == 8 && col == 14 ||
+                row == 11 && col == 12 ||
+                row == 14 && col == 7 ||
+                row == 14 && col == 3 ||
+                row == 11 && col == 2 ||
+                row == 9 && col == 0 ||
+                row == 14 && col == 11 
+            ){
+                return "#FFCCCC" //浅红
+            }else if(
+                row == 0 && col == 5 ||
+                row == 0 && col == 9 ||
+                row == 1 && col == 11 || 
+                row == 2 && col == 3 ||
+                row == 3 && col == 13 ||
+                row == 3 && col == 0 ||
+                row == 6 && col == 14 ||
+                row == 7 && col == 0 ||
+                row == 10 && col == 14 ||
+                row == 11 && col == 11 ||
+                row == 11 && col == 0 ||
+                row == 12 && col == 3 ||
+                row == 14 && col == 6 ||
+                row == 14 && col == 10
+            ){
+                return "#CCFFCC" // 浅绿色
+            }else if(
+                row == 0 && col == 3 ||
+                row == 0 && col == 7 ||
+                row == 0 && col == 11 ||
+                row == 3 && col == 2 ||
+                row == 3 && col == 12 ||
+                row == 5 && col == 14 ||
+                row == 6 && col == 0 ||
+                row == 9 && col == 14 ||
+                row == 10 && col == 0 ||
+                row == 11 && col == 3 ||
+                row == 11 && col == 13 ||
+                row == 13 && col == 11 ||
+                row == 14 && col == 4 ||
+                row == 14 && col == 8 
+                
+            ){
+                return '#CCCCFF'; // 浅蓝色
+            }else if(
+                row == 0 && col == 4 ||
+                row == 0 && col == 8 ||
+                row == 13 && col == 3 ||
+                row == 4 && col == 0 ||
+                row == 7 && col == 14 ||
+                row == 8 && col == 0 ||
+                row == 11 && col == 1 ||
+                row == 11 && col == 14 ||
+                row == 12 && col == 11 ||
+                row == 14 && col == 5 ||
+                row == 14 && col == 9 ||
+                row == 2 && col == 11 ||
+                row == 3 && col == 3 ||
+                row == 3 && col == 14
+            ){
+                return '#FFEB3B'; // 浅黄色
+            }else{
+                return "black"; // 路径颜色
+            }
+        
     }
     
-    return '#F0F0F0'; // 默认颜色
+    return 'gray'; // 默认颜色
 }
 
 // 获取起始位置颜色
