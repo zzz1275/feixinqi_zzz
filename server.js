@@ -250,7 +250,11 @@ io.on('connection', (socket) => {
           return [cur_pos, cur_ind, lastPieceMoves];
         })(pieceToMove.position, pieceToMove.pathIndex, steps, playerOwner.color);
         
-        game.lastPieceMoves = rst[2];
+        var ori_pos = pieceToMove.position;
+        var ori_ind = pieceToMove.pathIndex;
+
+        pieceToMove.position = rst[0];
+        pieceToMove.pathIndex = rst[1];
 
         // 检查是否吃掉其他玩家的棋子
         checkPieceCollision(game, pieceToMove, playerOwner);
@@ -269,16 +273,18 @@ io.on('connection', (socket) => {
           game.currentPlayer = game.players[nextPlayerIndex].id;
         }
 
+        pieceToMove.position = ori_pos;
+        pieceToMove.pathIndex = ori_ind;
+        game.lastPieceMoves = rst[2];
         // 发送游戏状态更新
         io.to(gameId).emit('gameUpdated', {
           game: game
         });
 
         //之后再更新棋盘
-        game.lastPieceMoves = []
         pieceToMove.position = rst[0];
         pieceToMove.pathIndex = rst[1];
-
+        game.lastPieceMoves = []
         console.log(`upd pos: ${pieceToMove.position}:${pieceToMove.pathIndex}`)
       }
     }
