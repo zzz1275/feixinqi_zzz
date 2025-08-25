@@ -219,9 +219,9 @@ io.on('connection', (socket) => {
                 playerId: playerOwner.id,
                 pieceId: pieceToMove.id,
                 from: {position: "end", posIndex: cur_ind},
-                to: {position: "end", posIndex: -1 * pieceToMove.ori_ind} //TODO 终点的时候需要确定为home位置
+                to: {position: "end", posIndex: -1 * pieceToMove.ori_ind}
               });
-              [cur_pos, cur_ind] = ["end", -1 * pieceToMove.ori_ind]; //TODO 终点的时候需要确定为home位置
+              [cur_pos, cur_ind] = ["end", -1 * pieceToMove.ori_ind];
             }else if(cur_pos === "end" && cur_ind === 4 && rst_stp > 1 && drt ==1){
               //反弹
               drt = -1;
@@ -256,8 +256,8 @@ io.on('connection', (socket) => {
         pieceToMove.position = rst[0];
         pieceToMove.pathIndex = rst[1];
 
-        // 检查是否吃掉其他玩家的棋子
-        checkPieceCollision(game, pieceToMove, playerOwner);
+        // 检查是否吃掉其他玩家的棋子 TODO返回碰撞后move列表
+        var colisionPieceMoves = checkPieceCollision(game, pieceToMove, playerOwner);
         
         // 检查是否完成游戏
         checkGameCompletion(game);
@@ -265,7 +265,7 @@ io.on('connection', (socket) => {
         // 如果骰子不是6，切换到下一个玩家
         // 这里应该根据实际游戏规则调整
         
-           // 如果骰子是6，玩家可以再掷一次或移动棋子
+        // 如果骰子是6，玩家可以再掷一次或移动棋子
         if (steps !== "6") {
           // 切换到下一个玩家
           const currentPlayerIndex = game.players.findIndex(p => p.id === game.currentPlayer);
@@ -275,16 +275,31 @@ io.on('connection', (socket) => {
 
         pieceToMove.position = ori_pos;
         pieceToMove.pathIndex = ori_ind;
-        game.lastPieceMoves = rst[2];
+        game.lastPieceMoves = rst[2]; //TODO 需要添加碰撞后的棋子移动
+        game.lastPieceMoves.push(...colisionPieceMoves);
         // 发送游戏状态更新
         io.to(gameId).emit('gameUpdated', {
           game: game
         });
 
-        //之后再更新棋盘
+        //之后再更新棋盘 TODO 需要执行碰撞之后的棋子移动
         pieceToMove.position = rst[0];
         pieceToMove.pathIndex = rst[1];
-        game.lastPieceMoves = []
+        game.lastPieceMoves = [];
+        
+        colisionPieceMoves.forEach(pieceMove => {
+          out: for (const player of game.players) {
+            for (const piece of player.pieces) {
+              if (piece.id === pieceMove.pieceId) {
+                //可能要判断from是否相同
+                console.log(`mov:${piece.position} ${piece.pathIndex}`)
+                piece.position = pieceMove.to.position;
+                piece.pathIndex = pieceMove.to.posIndex;
+                break out;
+              }
+            }
+          }
+        });
         console.log(`upd pos: ${pieceToMove.position}:${pieceToMove.pathIndex}`)
       }
     }
@@ -382,6 +397,7 @@ function getEndPathPosition(color) {
 
 // 检查棋子碰撞
 function checkPieceCollision(game, movedPiece, pieceOwner) {
+  var lastPieceMoves = [];
   // 检查移动后的棋子位置是否有其他玩家的棋子
   if (movedPiece.position === 'path') {
     for (const player of game.players) {
@@ -389,14 +405,23 @@ function checkPieceCollision(game, movedPiece, pieceOwner) {
         for (const piece of player.pieces) {
           if (piece.pathIndex === movedPiece.pathIndex && piece.position !== 'home' && piece.position !== 'end') {
             // 将被吃掉的棋子送回家
-            piece.position = 'home';
-            piece.pathIndex = piece.ori_ind;
+            //TODO 先不执行状态更新,记录move
+            lastPieceMoves.push({
+              playerId: player.id,
+              pieceId: piece.id,
+              from: {position: "path", posIndex: movedPiece.pathIndex},
+              to: {position: "home", posIndex: piece.ori_ind}
+            });
+
+            //piece.position = 'home';
+            //piece.pathIndex = piece.ori_ind;
             break;
           }
         }
       }
     }
   }
+  return lastPieceMoves;
 }
 
 // 检查游戏是否完成
