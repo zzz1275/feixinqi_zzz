@@ -162,7 +162,23 @@ io.on('connection', (socket) => {
         }
         if (pieceToMove) break;
       }
-      `pieceToMove: ${pieceToMove.id}`.pnt()
+      `pieceToMove: ${pieceToMove.id}`.pnt();
+
+      var bdr_positions = {};
+      for (const player of game.players) {
+        for (const piece of player.pieces) {
+          if(!bdr_positions[`${piece.position}:${piece.pathIndex}`]){
+            bdr_positions[`${piece.position}:${piece.pathIndex}`] = [];
+          }
+          bdr_positions[`${piece.position}:${piece.pathIndex}`].push({
+            "player_id":player.id,
+            "piece_id":piece.id
+          });
+        }
+      }
+
+      console.log(bdr_positions);
+
       if (pieceToMove && playerOwner.id === socket.id) {
         // 一步一步更新棋子位置
         var rst = ((pst, pid, stp, clr)=>{
@@ -205,7 +221,13 @@ io.on('connection', (socket) => {
                 to: {position: "end", posIndex: 0}
               });
               [cur_pos, cur_ind] = ["end", 0];
-            }else if(cur_pos === 'path'){
+            }else if(cur_pos === 'path' && rst_stp > 1 && drt==1
+              && bdr_positions[`${cur_pos}:${cur_ind+drt}`] 
+              && bdr_positions[`${cur_pos}:${cur_ind+drt}`].length >=2
+              && playerOwner.id != bdr_positions[`${cur_pos}:${cur_ind+drt}`][0].player_id
+            ){
+              // 反弹
+              drt = -1
               lastPieceMoves.push({
                 playerId: playerOwner.id,
                 pieceId: pieceToMove.id,
@@ -213,6 +235,14 @@ io.on('connection', (socket) => {
                 to: {position: "path", posIndex: (cur_ind+1) % 56}
               });
               [cur_pos, cur_ind] = ['path', (cur_ind+1) % 56];
+            }else if(cur_pos === 'path'){
+              lastPieceMoves.push({
+                playerId: playerOwner.id,
+                pieceId: pieceToMove.id,
+                from: {position: "path", posIndex: cur_ind},
+                to: {position: "path", posIndex: (cur_ind+drt) % 56}
+              });
+              [cur_pos, cur_ind] = ['path', (cur_ind+drt) % 56];
             }else if(cur_pos === "end" && cur_ind === 4 && rst_stp === 1){
               //终点
               lastPieceMoves.push({
