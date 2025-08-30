@@ -177,7 +177,7 @@ io.on('connection', (socket) => {
         }
       }
 
-      console.log(bdr_positions);
+      //console.log(bdr_positions);
 
       if (pieceToMove && playerOwner.id === socket.id) {
         // 一步一步更新棋子位置
@@ -322,7 +322,7 @@ io.on('connection', (socket) => {
             for (const piece of player.pieces) {
               if (piece.id === pieceMove.pieceId) {
                 //可能要判断from是否相同
-                console.log(`mov:${piece.position} ${piece.pathIndex}`)
+                //console.log(`mov:${piece.position} ${piece.pathIndex}`)
                 piece.position = pieceMove.to.position;
                 piece.pathIndex = pieceMove.to.posIndex;
                 break out;
@@ -330,7 +330,7 @@ io.on('connection', (socket) => {
             }
           }
         });
-        console.log(`upd pos: ${pieceToMove.position}:${pieceToMove.pathIndex}`)
+        //console.log(`upd pos: ${pieceToMove.position}:${pieceToMove.pathIndex}`)
       }
     }
 
@@ -432,21 +432,27 @@ function checkPieceCollision(game, movedPiece, pieceOwner) {
   if (movedPiece.position === 'path') {
     for (const player of game.players) {
       if (player.id !== pieceOwner.id) {
+        var cnt = 0;
         for (const piece of player.pieces) {
           if (piece.pathIndex === movedPiece.pathIndex && piece.position !== 'home' && piece.position !== 'end') {
             // 将被吃掉的棋子送回家
-            //TODO 先不执行状态更新,记录move
             lastPieceMoves.push({
               playerId: player.id,
               pieceId: piece.id,
               from: {position: "path", posIndex: movedPiece.pathIndex},
               to: {position: "home", posIndex: piece.ori_ind}
             });
-
-            //piece.position = 'home';
-            //piece.pathIndex = piece.ori_ind;
-            break;
+            cnt ++;
           }
+        }
+        if(cnt >=2){
+          lastPieceMoves.push({
+            playerId: pieceOwner.id,
+            pieceId: movedPiece.id,
+            from: {position: "path", posIndex: movedPiece.pathIndex},
+            to: {position: "home", posIndex: movedPiece.ori_ind}
+          });
+          break;
         }
       }
     }

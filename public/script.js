@@ -198,7 +198,7 @@ translate: 0px 0px;
 
                 tgt_dom.appendChild(pce_dom);
                 pce_dom.style['animation-name'] = `mov${cnt}`;
-                pce_dom.style['animation-duration'] = "1s";
+                pce_dom.style['animation-duration'] = "0.4s";
                 pce_dom.style['animation-fill-mode'] = "forwards"
             })
         })
@@ -232,7 +232,7 @@ translate: 0px 0px;
                 const myCustomEvent = new CustomEvent('myEvent', {detail: {cnt: cnt, pce_dom: piece_dom, from: src, to: dst}});
                 setTimeout(()=>{
                     document.dispatchEvent(myCustomEvent);
-                },++cnt * 500);
+                },++cnt * 400);
             }
         })
     })
