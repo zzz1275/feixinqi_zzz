@@ -212,6 +212,9 @@ header h1 {
     width: 15px;
     height: 15px;
     border-radius: 50%;
+    position:absolute;
+    left:0px;
+    top:0px;
 }
 
 .piece.home {
@@ -219,7 +222,7 @@ header h1 {
 }
 
 .piece.path {
-    border: 1px solid #666;
+    border: 0.5px solid #666;
 }
 
 .piece.end {

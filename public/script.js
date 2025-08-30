@@ -141,31 +141,32 @@ function updatePlayersList() {
                     pieceElement.data = piece
                     all_pieces_dom.push(pieceElement)
                     pieceElement.addEventListener('click', pieceMove);
+                    var grid_ind = -1;
                     if(piece.position == "home" && piece.pathIndex == 0){
                         //获取 棋手home的index对应的棋盘坐标(border_grid_index)
-                        var home_gridInd = get_home_gridInd_by_color(player.color, 0)
-                        board.children[0].children[home_gridInd].appendChild(pieceElement)
+                        grid_ind = get_home_gridInd_by_color(player.color, 0)
+                        
                     }else if(piece.position == "path"){
                         //获取 棋手path的index对应的棋盘坐标
-                        var path_gridInd = get_path_gridInd_by_color(player.color, piece.pathIndex)
-                        board.children[0].children[path_gridInd].appendChild(pieceElement)
+                        grid_ind = get_path_gridInd_by_color(player.color, piece.pathIndex)
+                        
                     }else if(piece.position == "end" && piece.pathIndex == -1){
                         //飞行结束
-                        var home_gridInd = get_home_gridInd_by_color(player.color, piece.ori_ind);
-                        board.children[0].children[home_gridInd].appendChild(pieceElement);
+                        grid_ind = get_home_gridInd_by_color(player.color, piece.ori_ind);
+                        
                     }else if(piece.position == "end"){
                         if(piece.pathIndex < 0){
-                            var end_gridInd = get_home_gridInd_by_color(player.color, -1*piece.pathIndex);
-                            board.children[0].children[end_gridInd].appendChild(pieceElement);
+                            grid_ind = get_home_gridInd_by_color(player.color, -1*piece.pathIndex);
+                            
                         }else{
-                            var end_gridInd = get_end_gridInd_by_color(player.color, piece.pathIndex);
-                            board.children[0].children[end_gridInd].appendChild(pieceElement);
+                            grid_ind = get_end_gridInd_by_color(player.color, piece.pathIndex);
                         }
-                        
                     }else{
-                        var home_gridInd = get_home_gridInd_by_color(player.color, piece.ori_ind);
-                        board.children[0].children[home_gridInd].appendChild(pieceElement);
+                        grid_ind = get_home_gridInd_by_color(player.color, piece.ori_ind);
                     }
+                    pieceElement.style.left = `${board.children[0].children[grid_ind].children.length-2}px`;
+                    pieceElement.style.top = `${board.children[0].children[grid_ind].children.length-2}px`;
+                    board.children[0].children[grid_ind].appendChild(pieceElement)
                 })
             });
             playersList.appendChild(playerCard);
@@ -368,7 +369,7 @@ function updateBoard() {
         for (let col = 0; col < 15; col++) {
             const cell = document.createElement('div');
             cell.style.backgroundColor = getCellColor(row, col);
-            
+            cell.style.position = "relative";
             // 添加起始位置标记
             const startPos = getStartPosition(row, col);
             if (startPos) {
